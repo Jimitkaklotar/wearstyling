@@ -1,0 +1,11 @@
+node_modules
+.next
+.env*.local
+/data
+next-env.d.ts
+*.tsbuildinfo
+
+# Wrong photos copied from the old site: not earrings, not used
+/public/photos/rooperi-2.jpg
+/public/photos/rooperi-mital.jpg
+/public/photos/rooperi-jhumka.jpg
