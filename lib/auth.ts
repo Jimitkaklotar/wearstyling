@@ -1,20 +1,24 @@
 import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
+import { getLogin } from "./store";
 
 export const SESSION_COOKIE = "ws_session";
 export const SESSION_SECONDS = 60 * 60 * 12;
 
 export const authReady = () =>
-  !!process.env.ADMIN_USERNAME && !!process.env.ADMIN_PASSWORD_HASH && (process.env.SESSION_SECRET ?? "").length >= 32;
+  ((!!process.env.ADMIN_USERNAME && !!process.env.ADMIN_PASSWORD_HASH) || !!process.env.MONGODB_URI) && (process.env.SESSION_SECRET ?? "").length >= 32;
 
 const same = (a: Buffer, b: Buffer) => a.length === b.length && timingSafeEqual(a, b);
 const sign = (value: string) => createHmac("sha256", process.env.SESSION_SECRET!).update(value).digest();
 
-export function checkLogin(username: string, password: string) {
-  const [salt, hash] = (process.env.ADMIN_PASSWORD_HASH ?? "").split(":");
+/** The login in the database wins; the one in the settings is used only when the database has none. */
+export async function checkLogin(username: string, password: string) {
+  const login = (await getLogin().catch(() => null)) ?? { username: process.env.ADMIN_USERNAME ?? "", hash: process.env.ADMIN_PASSWORD_HASH ?? "" };
+  if (!login.username) return false;
+  const [salt, hash] = login.hash.trim().split(":");
   if (!salt || !hash) return false;
   // Both checks always run, so timing does not reveal which one failed.
   const passwordOk = same(scryptSync(password, salt, 64), Buffer.from(hash, "hex"));
-  const nameOk = same(sign(username), sign(process.env.ADMIN_USERNAME!));
+  const nameOk = same(sign(username), sign(login.username.trim()));
   return passwordOk && nameOk;
 }
 

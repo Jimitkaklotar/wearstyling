@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const username = typeof body?.username === "string" ? body.username.slice(0, 200) : "";
   const password = typeof body?.password === "string" ? body.password.slice(0, 200) : "";
-  if (!checkLogin(username, password)) {
+  if (!(await checkLogin(username, password))) {
     entry.n++;
     tries.set(who, entry);
     return Response.json({ error: "That username and password don't match." }, { status: 401 });

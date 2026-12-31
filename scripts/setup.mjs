@@ -29,6 +29,26 @@ for (const [key, value] of Object.entries(values)) {
   text = new RegExp(`^${key}=.*$`, "m").test(text) ? text.replace(new RegExp(`^${key}=.*$`, "m"), () => line) : `${text}\n${line}`;
 }
 writeFileSync(".env.local", text);
+
+// Keep the login in the database too, so the live site uses it straight away
+let shared = "";
+const uri = text.match(/^MONGODB_URI=(\S+)/m)?.[1] ?? "";
+if (uri && !uri.includes("PASSWORD_HERE")) {
+  const { MongoClient } = await import("mongodb");
+  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 20000 });
+  try {
+    await client.connect();
+    const name = text.match(/^MONGODB_DB=(\S+)/m)?.[1] ?? "wearstyling_next";
+    await client.db(name).collection("settings").updateOne({ _id: "login" }, { $set: { username, hash: values.ADMIN_PASSWORD_HASH } }, { upsert: true });
+    shared = "yes";
+  } catch {
+    shared = "no";
+  } finally {
+    await client.close().catch(() => {});
+  }
+}
 console.log(`\nUsername: ${username}`);
 if (!typed) console.log(`Password: ${made}\nWrite it down now. It is not saved anywhere and cannot be shown again.`);
+if (shared === "yes") console.log("\nSaved in the database: use this login on your computer AND on the live site.");
+if (shared === "no") console.log("\nThe database did not answer, so the live site still has the old login. Check your internet, then run this again.");
 console.log("\nSaved to .env.local. Start the site with: npm run dev\nThen sign in at http://localhost:3000/manager");

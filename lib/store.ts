@@ -17,6 +17,7 @@ const file = path.join(folder, "catalog.json");
 
 type CatalogDoc = Catalog & { _id: string };
 type UploadDoc = { _id: string; type: string; data: Binary };
+type LoginDoc = { _id: string; username: string; hash: string };
 type Upload = { type: string; data: Buffer };
 
 const cache = globalThis as unknown as { wsMongo?: Promise<MongoClient> };
@@ -30,6 +31,13 @@ async function db() {
     throw error;
   });
   return (await cache.wsMongo).db(process.env.MONGODB_DB || "wearstyling_next");
+}
+
+/** The manager login kept in the database by "npm run setup", shared by every copy of the site. */
+export async function getLogin(): Promise<{ username: string; hash: string } | null> {
+  if (!uri) return null;
+  const doc = await (await db()).collection<LoginDoc>("settings").findOne({ _id: "login" });
+  return doc && typeof doc.username === "string" && typeof doc.hash === "string" ? { username: doc.username, hash: doc.hash } : null;
 }
 
 /** Where saving goes. "none" means nothing can be saved, as on Vercel without a database. */

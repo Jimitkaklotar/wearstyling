@@ -14,9 +14,15 @@ if (problems.length) {
 }
 const values = { ADMIN_USERNAME: get("ADMIN_USERNAME"), ADMIN_PASSWORD_HASH: get("ADMIN_PASSWORD_HASH"), SESSION_SECRET: get("SESSION_SECRET"), MONGODB_URI: get("MONGODB_URI"), NEXT_PUBLIC_SITE_URL: site };
 const tool = { win32: ["clip"], darwin: ["pbcopy"] }[process.platform] ?? ["xclip", "-selection", "clipboard"];
-const done = spawnSync(tool[0], tool.slice(1), { input: Object.entries(values).map(([k, v]) => `${k}=${v}`).join("\n") });
+const lines = Object.entries(values).map(([k, v]) => `${k}=${v}`).join("\n");
+let done;
+for (let i = 0; i < 12; i++) { // another program, such as a screenshot tool, may hold the clipboard for a moment
+  done = spawnSync(tool[0], tool.slice(1), { input: lines });
+  if (!done.error && !done.status) break;
+  await new Promise((next) => setTimeout(next, 500));
+}
 if (done.error || done.status) {
-  console.error("\nThe clipboard could not be used. Copy the values from .env.local by hand.");
+  console.error("\nThe clipboard is busy. Close any screenshot tool, then run this command again.");
   process.exit(1);
 }
 console.log(`\nCopied ${Object.keys(values).length} settings: ${Object.keys(values).join(", ")}`);
