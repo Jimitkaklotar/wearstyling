@@ -1,51 +1,38 @@
 "use client";
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useMemo } from "react";
 import { ProductCard } from "./ProductCard";
 import { useShop } from "./ShopProvider";
 
 export function Collection({ categories }: { categories: string[] }) {
-  const { products, filter, setFilter } = useShop();
-  const [query, setQuery] = useState("");
-  const chips = useMemo(() => {
-    const used = categories.filter((c) => products.some((p) => p.categories.includes(c)));
-    return ["All", ...(products.some((p) => p.bestSeller) ? ["Best sellers"] : []), ...used];
-  }, [categories, products]);
+  const { products, filter, setFilter, query, setQuery } = useShop();
+  const chips = useMemo(() => ["All", ...categories.filter((c) => products.some((p) => p.categories.includes(c)))], [categories, products]);
   const q = query.trim().toLowerCase();
-  const found = products.filter(
-    (p) =>
-      (filter === "All" || (filter === "Best sellers" ? p.bestSeller : p.categories.includes(filter))) &&
-      `${p.name} ${p.categories.join(" ")} ${p.description}`.toLowerCase().includes(q),
-  );
+  const found = products.filter((p) => (filter === "All" || p.categories.includes(filter)) && `${p.name} ${p.categories.join(" ")} ${p.description}`.toLowerCase().includes(q));
   return (
-    <section id="shop" className="shop"><div className="container">
-      <div className="shop-head reveal">
-        <h2>Find your next favourite pair</h2>
-        <div className="shop-tools">
-          <div className="chips" role="group" aria-label="Filter earrings">
-            {chips.map((c) => (
-              <button key={c} type="button" aria-pressed={filter === c} onClick={() => setFilter(c)}>{c}</button>
-            ))}
-          </div>
-          <input type="search" placeholder="Search earrings" aria-label="Search earrings" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
+    <section id="shop" className="section"><div className="container">
+      <div className="head reveal"><h2>Latest creations</h2><p>Handmade in small batches, picked with a whole lot of love.</p></div>
+      <div className="chips centre" role="group" aria-label="Filter earrings">
+        {chips.map((c) => <button key={c} type="button" aria-pressed={filter === c} onClick={() => setFilter(c)}>{c === "All" ? "All the good stuff" : c}</button>)}
       </div>
       {found.length ? (
-        <div className="grid">
-          {found.map((p) => <ProductCard key={p.id} product={p} />)}
-          {!q && (
-            <a className="card make" href="#studio">
-              <span className="arch"><i /><i /><i /><b>Can&apos;t find your colour?</b></span>
-              <h3>Design your own</h3>
-              <span className="card-meta">Seven designs, any colour</span>
-            </a>
-          )}
-        </div>
+        <div className="grid">{found.map((p) => <ProductCard key={p.id} product={p} />)}</div>
       ) : (
-        <p className="none">
-          No earrings match that.{" "}
-          <button type="button" className="text-btn" onClick={() => { setQuery(""); setFilter("All"); }}>Show all earrings</button>
-        </p>
+        <p className="none centre">No earrings match that. <button type="button" className="text-btn" onClick={() => { setQuery(""); setFilter("All"); }}>Show all earrings</button></p>
       )}
-</div></section>
+    </div></section>
+  );
+}
+
+export function BestSellers() {
+  const { products } = useShop();
+  const best = products.filter((p) => p.bestSeller);
+  if (!best.length) return null;
+  return (
+    <section id="best-loved" className="section"><div className="container">
+      <div className="head reveal"><h2>Best sellers</h2><p>The pairs getting all the love.</p></div>
+      <div className="grid">{best.slice(0, 8).map((p) => <ProductCard key={p.id} product={p} />)}</div>
+      <p className="after"><Link className="btn ghost" href="/#shop">Explore every pair</Link></p>
+    </div></section>
   );
 }

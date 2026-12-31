@@ -29,15 +29,18 @@ async function db() {
 
 export class StaleError extends Error {}
 
+/** Fills in details that a shop saved by an older version does not have yet. */
+const complete = (catalog: Catalog): Catalog => ({ ...seed, ...catalog, site: { ...seed.site, ...catalog.site } });
+
 export async function getCatalog(): Promise<Catalog> {
   if (uri) {
     const doc = await (await db()).collection<CatalogDoc>("catalog").findOne({ _id: "shop" });
     if (!doc) return seed;
     const { _id, ...catalog } = doc;
-    return catalog;
+    return complete(catalog);
   }
   try {
-    return JSON.parse(await readFile(file, "utf8"));
+    return complete(JSON.parse(await readFile(file, "utf8")));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return seed;
     throw error;

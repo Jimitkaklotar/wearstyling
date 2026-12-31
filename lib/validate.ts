@@ -66,35 +66,33 @@ export function parseCatalog(v: unknown): Catalog {
   const twice = products.find((p, i) => products.findIndex((q) => q.id === p.id) !== i);
   if (twice) fail(`${twice.name}: another earring already uses the web address "${twice.id}".`);
   const site = obj(o.site, "Shop details");
-  const studio = obj(o.studio, "Design studio");
   const whatsapp = text(site.whatsapp, "WhatsApp number", 20, true).replace(/\D/g, "");
   if (whatsapp.length < 10 || whatsapp.length > 15) fail("Enter the WhatsApp number with its country code, like 91 98765 43210.");
   const instagram = text(site.instagram, "Instagram name", 31, true).replace(/^@/, "");
   if (!/^[\w.]+$/.test(instagram)) fail("The Instagram name can only use letters, numbers, dots and underscores.");
   return {
     categories, products,
-    studio: {
-      price: price(studio.price, "Design studio"),
-      colours: list(studio.colours, "Studio colours", 24).map((c) => {
-        const x = obj(c, "Colour");
-        const name = text(x.name, "Colour name", 30, true);
-        return { name, hex: hex(x.hex, name) };
-      }),
-    },
     site: {
       logo: image(site.logo),
-      announcement: text(site.announcement, "Top message", 120),
+      announcement: text(site.announcement, "Top messages", 600),
       heroTitle: text(site.heroTitle, "Main heading", 80, true),
       heroText: text(site.heroText, "Main text", 240),
       storyTitle: text(site.storyTitle, "Story heading", 80),
       storyText: text(site.storyText, "Story", 2000),
       storyPhoto: image(site.storyPhoto),
+      customDesign: image(site.customDesign),
+      customOutfit: image(site.customOutfit),
+      customResult: image(site.customResult),
       whatsapp, instagram,
     },
     gallery: list(o.gallery, "Gallery", 24).map((g) => {
       const x = obj(g, "Gallery photo");
       return { image: image(x.image), caption: text(x.caption, "Caption", 80) };
     }).filter((g) => g.image),
+    messages: list(o.messages, "Written reviews", 40).map((m) => {
+      const x = obj(m, "Review");
+      return { name: text(x.name, "Reviewer name", 60, true), text: text(x.text, "Review", 500, true) };
+    }),
     reviews: images(o.reviews, "Reviews", 40),
     updatedAt: text(o.updatedAt, "Version", 40),
   };

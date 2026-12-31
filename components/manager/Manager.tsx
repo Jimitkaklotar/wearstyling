@@ -4,7 +4,7 @@ import { formatPrice, type Catalog, type Product } from "@/lib/types";
 import { EarringEditor } from "./EarringEditor";
 import { Photo, PhotoButton } from "./Photo";
 
-const TABS = ["Earrings", "Categories", "Design studio", "Photos and reviews", "Shop details"] as const;
+const TABS = ["Earrings", "Categories", "Photos and reviews", "Shop details"] as const;
 
 const slug = (name: string) => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "earring";
 function freeId(name: string, products: Product[]) {
@@ -163,31 +163,37 @@ export function Manager({ initial }: { initial: Catalog }) {
           </>
         )}
 
-        {tab === "Design studio" && (
-          <>
-            <p className="lead">Where shoppers design their own pair. Set the starting price and the colours you can make.</p>
-            <label className="field m-short">Price of a custom pair ₹<input type="number" min={0} value={Number.isNaN(shop.studio.price) ? "" : shop.studio.price} onChange={(e) => edit({ studio: { ...shop.studio, price: e.target.valueAsNumber } })} /></label>
-            <h2>Colours</h2>
-            <ul className="m-colours">{shop.studio.colours.map((c, i) => {
-              const put = (change: Partial<typeof c>) => edit({ studio: { ...shop.studio, colours: shop.studio.colours.map((x, j) => (j === i ? { ...x, ...change } : x)) } });
-              return <li key={i}><input type="color" aria-label={`Shade of ${c.name || "new colour"}`} value={c.hex} onChange={(e) => put({ hex: e.target.value })} /><input aria-label="Colour name" maxLength={30} value={c.name} onChange={(e) => put({ name: e.target.value })} /><button type="button" className="text-btn danger" onClick={() => edit({ studio: { ...shop.studio, colours: shop.studio.colours.filter((_, j) => j !== i) } })}>Delete</button></li>;
-            })}</ul>
-            {shop.studio.colours.length < 24 && <button type="button" className="m-btn" onClick={() => edit({ studio: { ...shop.studio, colours: [...shop.studio.colours, { name: "", hex: "#da8ee7" }] } })}>Add colour</button>}
-          </>
-        )}
-
         {tab === "Photos and reviews" && (
           <>
             <div className="m-photos">
               <Photo label="Logo" value={shop.site.logo} onChange={(logo) => site({ logo })} />
               <Photo label="Our story photo" value={shop.site.storyPhoto} onChange={(storyPhoto) => site({ storyPhoto })} />
             </div>
+            <h2>How to customise</h2>
+            <p className="hint">The three example pictures. Without your own photos, the shop shows drawings.</p>
+            <div className="m-photos">
+              <Photo label="1. Design" value={shop.site.customDesign} onChange={(customDesign) => site({ customDesign })} />
+              <Photo label="2. Outfit" value={shop.site.customOutfit} onChange={(customOutfit) => site({ customOutfit })} />
+              <Photo label="3. Matching pair" value={shop.site.customResult} onChange={(customResult) => site({ customResult })} />
+            </div>
             <h2>Customer reviews</h2>
-            <p className="hint">Screenshots of real messages. This section stays hidden until you add one. Cover names and phone numbers first.</p>
+            <p className="hint">Type in what real customers told you, with their permission. Shoppers see these one after another, in a loop.</p>
+            <ul className="m-reviews">{shop.messages.map((m, i) => {
+              const put = (change: Partial<typeof m>) => edit({ messages: shop.messages.map((x, j) => (j === i ? { ...x, ...change } : x)) });
+              return (
+                <li key={i}>
+                  <label className="field">Customer name<input maxLength={60} value={m.name} onChange={(e) => put({ name: e.target.value })} /></label>
+                  <label className="field">Their message<textarea rows={2} maxLength={500} value={m.text} onChange={(e) => put({ text: e.target.value })} /></label>
+                  <button type="button" className="text-btn danger" onClick={() => edit({ messages: shop.messages.filter((_, j) => j !== i) })}>Delete</button>
+                </li>
+              );
+            })}</ul>
+            {shop.messages.length < 40 && <button type="button" className="m-btn" onClick={() => edit({ messages: [...shop.messages, { name: "", text: "" }] })}>Write a review</button>}
+            <p className="hint m-gap">Or add screenshots of messages. Cover names and phone numbers first.</p>
             <div className="m-photos">{shop.reviews.map((src, i) => <Photo key={src} label={`Review ${i + 1}`} value={src} onChange={(url) => edit({ reviews: url ? shop.reviews.map((x, j) => (j === i ? url : x)) : shop.reviews.filter((_, j) => j !== i) })} />)}</div>
-            <PhotoButton label="Add reviews" many onDone={(urls) => setShop((s) => ({ ...s, reviews: [...s.reviews, ...urls].slice(0, 40) }))} />
-            <h2>Worn by you</h2>
-            <p className="hint">Photos of customers wearing your earrings. Hidden until you add one.</p>
+            <PhotoButton label="Add screenshots" many onDone={(urls) => setShop((s) => ({ ...s, reviews: [...s.reviews, ...urls].slice(0, 40) }))} />
+            <h2>Social gallery</h2>
+            <p className="hint">Photos for the "Our social gallery" section, each with a short caption.</p>
             <div className="m-photos">{shop.gallery.map((g, i) => (
               <div key={g.image}>
                 <Photo label={`Photo ${i + 1}`} value={g.image} onChange={(url) => edit({ gallery: url ? shop.gallery.map((x, j) => (j === i ? { ...x, image: url } : x)) : shop.gallery.filter((_, j) => j !== i) })} />
@@ -200,9 +206,9 @@ export function Manager({ initial }: { initial: Catalog }) {
 
         {tab === "Shop details" && (
           <div className="m-form">
-            <label className="field">Message at the top of every page<input maxLength={120} value={shop.site.announcement} onChange={(e) => site({ announcement: e.target.value })} /></label>
+            <label className="field">Messages at the top of every page, one per line<textarea rows={4} maxLength={600} value={shop.site.announcement} onChange={(e) => site({ announcement: e.target.value })} /></label>
             <label className="field">Main heading<input maxLength={80} value={shop.site.heroTitle} onChange={(e) => site({ heroTitle: e.target.value })} /></label>
-            <label className="field">Text under the main heading<textarea rows={2} maxLength={240} value={shop.site.heroText} onChange={(e) => site({ heroText: e.target.value })} /></label>
+            <label className="field">Text under the main heading (optional)<textarea rows={2} maxLength={240} value={shop.site.heroText} onChange={(e) => site({ heroText: e.target.value })} /></label>
             <label className="field">Our story heading<input maxLength={80} value={shop.site.storyTitle} onChange={(e) => site({ storyTitle: e.target.value })} /></label>
             <label className="field">Our story<textarea rows={7} maxLength={2000} value={shop.site.storyText} onChange={(e) => site({ storyText: e.target.value })} /></label>
             <label className="field">WhatsApp number, with country code<input inputMode="tel" maxLength={20} value={shop.site.whatsapp} onChange={(e) => site({ whatsapp: e.target.value })} /></label>

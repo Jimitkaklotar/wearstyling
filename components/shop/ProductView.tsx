@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
 import { formatPrice, type Product } from "@/lib/types";
 import { HeartIcon } from "./icons";
@@ -8,7 +7,7 @@ import { pictureFallback, useShop } from "./ShopProvider";
 import { Stage } from "./Stage";
 
 export function ProductView({ product: p }: { product: Product }) {
-  const { add, saved, toggleSaved, products, say } = useShop();
+  const { add, saved, toggleSaved, products, say, site } = useShop();
   const [option, setOption] = useState("");
   const [qty, setQty] = useState(1);
   const [note, setNote] = useState("");
@@ -84,13 +83,13 @@ export function ProductView({ product: p }: { product: Product }) {
           <div className="row">
             <button type="button" className="text-btn" aria-pressed={on} onClick={() => toggleSaved(p.id)}><HeartIcon on={on} /> {on ? "Saved" : "Save"}</button>
             <button type="button" className="text-btn" onClick={share}>Share</button>
-            {p.look && <Link className="text-btn" href={`/?design=${p.look.design}#studio`}>Try it in your colours</Link>}
+            <a className="text-btn" href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`Hi Wearstyling! I'd like to customise ${p.name}.`)}`} target="_blank" rel="noopener noreferrer">Customise on WhatsApp</a>
           </div>
         </div>
       </div>
       {more.length > 0 && (
-        <section className="shop"><div className="container">
-          <h2>You might also like</h2>
+        <section className="section"><div className="container">
+          <div className="head"><h2>You might also like</h2></div>
           <div className="grid">{more.map((x) => <ProductCard key={x.id} product={x} />)}</div>
 </div></section>
       )}

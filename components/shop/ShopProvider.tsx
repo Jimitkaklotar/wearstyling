@@ -1,8 +1,8 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
-import { DESIGN_NAMES, METAL_NAMES, formatPrice, type Catalog, type Colour, type Look, type Product } from "@/lib/types";
+import { formatPrice, type Catalog, type Look, type Product } from "@/lib/types";
 
-export type Line = { key: string; qty: number; note: string; id?: string; option?: string; look?: Look };
+export type Line = { key: string; qty: number; note: string; id: string; option?: string };
 export type FullLine = Line & { name: string; detail: string; image: string; price: number; available: boolean };
 
 type Shop = {
@@ -20,6 +20,8 @@ type Shop = {
   say: (message: string) => void;
   filter: string;
   setFilter: (category: string) => void;
+  query: string;
+  setQuery: (text: string) => void;
   orderText: (name: string) => string;
 };
 
@@ -58,31 +60,19 @@ const write = (key: string, value: unknown) => {
   }
 };
 
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-/** "Haldi yellow", or for a colour from a photo: "a shade near Haldi yellow, #d9a420". */
-function nameOf(hex: string, colours: Colour[]) {
-  let best = { name: "", far: Infinity };
-  for (const c of colours) {
-    const [a, b] = [rgb(hex), rgb(c.hex)];
-    const far = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-    if (far < best.far) best = { name: c.name, far };
-  }
-  if (best.far === 0) return best.name;
-  return best.far < 90 ? `a shade near ${best.name}, ${hex}` : hex;
-}
-
-export function ShopProvider({ catalog, children }: { catalog: Pick<Catalog, "products" | "site" | "studio">; children: ReactNode }) {
-  const { products, site, studio } = catalog;
+export function ShopProvider({ catalog, children }: { catalog: Pick<Catalog, "products" | "site">; children: ReactNode }) {
+  const { products, site } = catalog;
   const [bag, setBag] = useState<Line[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [filter, setFilter] = useState("All");
+  const [query, setQuery] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
-    setBag(read<Line[]>("wearstyling-bag", []).filter((l) => l && typeof l.key === "string" && l.qty > 0));
+    setBag(read<Line[]>("wearstyling-bag", []).filter((l) => l && typeof l.key === "string" && typeof l.id === "string" && l.qty > 0));
     setSaved(read<string[]>("wearstyling-saved", []));
     setReady(true);
   }, []);
@@ -102,17 +92,6 @@ export function ShopProvider({ catalog, children }: { catalog: Pick<Catalog, "pr
   const lines = useMemo<FullLine[]>(
     () =>
       bag.map((line) => {
-        if (line.look) {
-          const l = line.look;
-          return {
-            ...line,
-            name: `Your ${DESIGN_NAMES[l.design]}`,
-            detail: `main: ${nameOf(l.primary, studio.colours)}; second: ${nameOf(l.secondary, studio.colours)}; ${METAL_NAMES[l.metal].toLowerCase()}${l.mixed ? "; mismatched pair" : ""}`,
-            image: `/renders/${RENDER_FOR[l.design]}.webp`,
-            price: studio.price,
-            available: true,
-          };
-        }
         const p = products.find((x) => x.id === line.id);
         const o = line.option ? p?.options.find((x) => x.name === line.option) : undefined;
         const available = !!p && !p.soldOut && (!line.option || !!o);
@@ -124,16 +103,16 @@ export function ShopProvider({ catalog, children }: { catalog: Pick<Catalog, "pr
           price: o?.price ?? p?.price ?? 0,
         };
       }),
-    [bag, products, studio],
+    [bag, products],
   );
   const good = lines.filter((l) => l.available);
   const total = good.reduce((sum, l) => sum + l.price * l.qty, 0);
 
   const value: Shop = {
-    products, site, lines, total, saved, bagOpen, setBagOpen, say, filter, setFilter,
+    products, site, lines, total, saved, bagOpen, setBagOpen, say, filter, setFilter, query, setQuery,
     count: good.reduce((sum, l) => sum + l.qty, 0),
     add: (line) => {
-      const key = JSON.stringify([line.id, line.option, line.look, line.note]);
+      const key = JSON.stringify([line.id, line.option, line.note]);
       setBag((old) =>
         old.some((l) => l.key === key)
           ? old.map((l) => (l.key === key ? { ...l, qty: Math.min(99, l.qty + line.qty) } : l))
@@ -154,7 +133,6 @@ export function ShopProvider({ catalog, children }: { catalog: Pick<Catalog, "pr
         "",
         `Estimated total: ${formatPrice(total)}`,
         `Name: ${name}`,
-        ...(good.some((l) => l.look) ? ["", "I'll send my outfit photo here too."] : []),
       ].join("\n"),
   };
 

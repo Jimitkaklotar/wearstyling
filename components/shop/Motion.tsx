@@ -7,7 +7,7 @@ import { useReducedMotion } from "./hooks";
 /**
  * All scroll movement below the opening story.
  *  .reveal        fades up once, the first time it is seen
- *  .card          drops in and swings, like an earring being hung up
+ *  .card-rise     rises into place, one after another
  *  [data-scroll]  gets --p, from 0 (entering at the bottom) to 1 (leaving at the top), and CSS moves it
  * Without JavaScript, or with reduced motion switched on, everything is simply visible and still.
  */
@@ -31,7 +31,7 @@ export function Motion() {
     let moving: HTMLElement[] = [];
     const collect = () => {
       moving = [...document.querySelectorAll<HTMLElement>("[data-scroll]")];
-      document.querySelectorAll(".reveal, .card").forEach((el) => {
+      document.querySelectorAll(".reveal, .card-rise").forEach((el) => {
         if (known.has(el)) return;
         known.add(el);
         if (el.getBoundingClientRect().top < innerHeight) return;

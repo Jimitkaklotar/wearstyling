@@ -51,7 +51,7 @@ export function Bag() {
         </div>
         {lines.length === 0 ? (
           <div className="bag-empty">
-            <p>Nothing here yet. Find a pair you love, or design your own.</p>
+            <p>Nothing here yet. Find a pair you love and it will wait for you here.</p>
             <Link className="btn" href="/#shop" onClick={() => setBagOpen(false)}>See the earrings</Link>
           </div>
         ) : (
@@ -59,7 +59,7 @@ export function Bag() {
             <ul className="bag-lines">
               {lines.map((l) => (
                 <li key={l.key} data-off={!l.available}>
-                  <span className="bag-pic">{l.look ? <i style={{ background: `linear-gradient(135deg, ${l.look.primary} 50%, ${l.look.secondary} 50%)` }} /> : l.image && <img src={l.image} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}</span>
+                  <span className="bag-pic">{l.image && <img src={l.image} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}</span>
                   <div>
                     <strong>{l.name}</strong>
                     {l.detail && <small>{l.detail}</small>}

@@ -35,8 +35,7 @@ It uses its own database, `wearstyling_next`, so the old site's data is not touc
 ## Where things are
 
 - `components/three/Earring.tsx`: the seven 3D earring designs
-- `components/three/HeroCanvas.tsx`: the scroll animation
-- `components/shop/Studio.tsx`: "Design your pair"
+- `components/shop/Hero.tsx`: the hero with its two 3D earrings
 - `components/manager`: the shop manager
 - `lib/seed.ts`: what the shop shows before the manager's first save
 - `app/globals.css`: colours and layout

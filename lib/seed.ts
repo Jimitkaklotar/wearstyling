@@ -51,37 +51,50 @@ const products: Product[] = [
   },
 ];
 
+/** Only shown while developing, so the review loop can be seen before real reviews exist. Never shown to customers. */
+export const sampleMessages: Catalog["messages"] = Array.from({ length: 6 }, (_, i) => ({
+  name: `Customer ${i + 1}`,
+  text: [
+    "Your first customer's message goes here.",
+    "A short review looks like this.",
+    "A longer review looks like this one, so you can see how two or three sentences sit in the card. The card grows to fit them.",
+    "Add real messages in the shop manager, under Photos and reviews.",
+    "Ask customers on WhatsApp if you may share their words.",
+    "These samples disappear once you add a real review.",
+  ][i],
+}));
+
 /** Shown until the shop manager saves for the first time. Taken from the live Wearstyling catalogue. */
 export const seed: Catalog = {
   categories: ["Florals", "Everyday", "Party"],
   products,
-  studio: {
-    price: 499,
-    colours: [
-      { name: "Rani pink", hex: "#e0337a" },
-      { name: "Sindoor red", hex: "#c8202f" },
-      { name: "Haldi yellow", hex: "#f0ac1f" },
-      { name: "Mehndi green", hex: "#6f8b3a" },
-      { name: "Peacock", hex: "#0f7f86" },
-      { name: "Royal blue", hex: "#2f4fb0" },
-      { name: "Lilac", hex: "#b48bd6" },
-      { name: "Ivory", hex: "#fbf3e6" },
-      { name: "Black", hex: "#2a2430" },
-    ],
-  },
   site: {
     logo: "/photos/logo.png",
-    announcement: "Handmade in small batches. Order on WhatsApp or Instagram.",
-    heroTitle: "Wear your colours all the way up.",
-    heroText: "Handmade, lightweight earrings, coloured to match the outfit you already love.",
-    storyTitle: "Small batches, steady hands.",
+    announcement: [
+      "Wear your mood, one pretty pair at a time ✨",
+      "Handmade with love, made to match you 💜",
+      "New outfit? Let your earrings say hello 🌸",
+      "Order easily on WhatsApp or Instagram 💬",
+    ].join("\n"),
+    heroTitle: "Handmade, Lightweight, Stylish & Customisable",
+    heroText: "",
+    storyTitle: "A little story about us.",
     storyText:
       "Every Wearstyling pair is finished by hand. That is why we can change a colour, swap a bead, or match the exact pink of your dupatta.\n\nTell us what you're wearing and we'll make something to go with it.",
     storyPhoto: "",
+    customDesign: "",
+    customOutfit: "",
+    customResult: "",
     whatsapp: "918799688034",
     instagram: "wearstyling._",
   },
-  gallery: [],
+  gallery: [
+    { image: "/renders/meadow.webp", caption: "Little Blooms, Big Mood" },
+    { image: "/renders/daisy.webp", caption: "Your Everyday Plus One" },
+    { image: "/renders/sunset.webp", caption: "Made for the Plot" },
+    { image: "/renders/pearl.webp", caption: "Soft Girl Things" },
+  ],
+  messages: [],
   reviews: [],
   updatedAt: "",
 };

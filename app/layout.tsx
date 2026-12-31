@@ -10,7 +10,7 @@ const serif = Playfair_Display({ subsets: ["latin", "latin-ext"], style: ["norma
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: "Wearstyling | Handmade earrings, made to match", template: "%s | Wearstyling" },
-  description: "Handmade, lightweight earrings you can colour to match your outfit. Design a pair in 3D and order on WhatsApp or Instagram.",
+  description: "Handmade, lightweight earrings, customised to match your outfit. Order on WhatsApp or Instagram.",
   openGraph: { siteName: "Wearstyling", type: "website", images: [{ url: "/share.jpg", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image" },
 };
@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: theme + motionScript }} /></head>
-      <body suppressHydrationWarning>{children}</body>
+      <body id="top" suppressHydrationWarning>{children}</body>
     </html>
   );
 }

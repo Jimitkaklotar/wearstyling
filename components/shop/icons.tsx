@@ -6,3 +6,5 @@ export const MoonIcon = () => <svg {...p} className="moon"><path d="M20 14.500A8
 export const CloseIcon = () => <svg {...p}><path d="m6 6 12 12M18 6 6 18" /></svg>;
 export const MenuIcon = () => <svg {...p}><path d="M4 8h16M4 16h16" /></svg>;
 export const CameraIcon = () => <svg {...p}><path d="M4 8h3l2-3h6l2 3h3v11H4V8Z" /><circle cx="12" cy="13" r="3.500" /></svg>;
+export const WhatsAppIcon = () => <svg {...p}><path d="M20.500 11.700a8.500 8.500 0 0 1-12.600 7.400L3 20.500l1.500-4.700a8.500 8.500 0 1 1 16-4.100Z" /><path d="M8.700 8c.3 3.700 3 6.700 6.800 7.300l1-1.600-2.200-1.200-1 .9c-1.200-.6-2-1.500-2.500-2.600l.9-1L10.700 7.500 8.700 8Z" /></svg>;
+export const InstagramIcon = () => <svg {...p}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.500" cy="6.700" r=".7" fill="currentColor" /></svg>;

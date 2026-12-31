@@ -1,54 +1,74 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { BagIcon, CloseIcon, HeartIcon, MenuIcon, MoonIcon, SunIcon } from "./icons";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { Announcement } from "./Announcement";
+import { BagIcon, HeartIcon } from "./icons";
 import { useShop } from "./ShopProvider";
+import { ThemeButton } from "./ThemeButton";
 
-const LINKS = [["/#shop", "Earrings"], ["/#studio", "Design your pair"], ["/#story", "Our story"]] as const;
+const LINKS = [
+  ["/#best-loved", "Bestsellers"], ["/#customize", "Customise"], ["/#collections", "Collections"],
+  ["/#shop", "All earrings"], ["/#social", "Our world"], ["/#about", "Our story"],
+] as const;
 
-function flipTheme() {
-  const root = document.documentElement;
-  const next = root.dataset.theme === "dark" ? "light" : "dark";
-  root.dataset.theme = next;
-  try {
-    localStorage.setItem("wearstyling-theme", next);
-  } catch {
-    /* the choice lasts until the page closes */
-  }
+function Logo() {
+  const { site } = useShop();
+  const [ok, setOk] = useState(true);
+  return (
+    <Link href="/" className="logo" aria-label="Wearstyling home">
+      {site.logo && ok && <img src={site.logo} alt="" onError={() => setOk(false)} />}
+    </Link>
+  );
+}
+function Wordmark() {
+  return <Link href="/" className="wordmark" aria-label="Wearstyling home"><b>wearstyling</b><span>Style your way</span></Link>;
+}
+function Tools() {
+  const { count, saved, setBagOpen } = useShop();
+  return (
+    <div className="tools">
+      <ThemeButton />
+      <Link href="/saved" className="icon-btn" aria-label={`Saved earrings, ${saved.length}`}><HeartIcon on={saved.length > 0} /></Link>
+      <button type="button" className="bag-btn" onClick={() => setBagOpen(true)} aria-label={`Open bag, ${count} ${count === 1 ? "pair" : "pairs"}`}><BagIcon /><span>Bag</span><b>{count}</b></button>
+    </div>
+  );
 }
 
 export function Header() {
-  const { site, count, saved, setBagOpen } = useShop();
-  const [open, setOpen] = useState(false);
-  const [logoOk, setLogoOk] = useState(true);
+  const { site, query, setQuery, setFilter } = useShop();
+  const path = usePathname();
+  const router = useRouter();
+  const [small, setSmall] = useState(false);
   useEffect(() => {
-    if (!open) return;
-    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    addEventListener("keydown", close);
-    return () => removeEventListener("keydown", close);
-  }, [open]);
+    const check = () => setSmall(scrollY > 300);
+    check();
+    addEventListener("scroll", check, { passive: true });
+    return () => removeEventListener("scroll", check);
+  }, []);
+
+  const search = (e: FormEvent) => {
+    e.preventDefault();
+    if (path === "/") document.getElementById("shop")?.scrollIntoView();
+    else router.push("/#shop");
+  };
   return (
     <>
-      {site.announcement && <p className="announce">{site.announcement}</p>}
-      <header className="header container">
-        <Link href="/" className="brand" aria-label="Wearstyling home">
-          {site.logo && logoOk && <img src={site.logo} alt="" width={46} height={46} onError={() => setLogoOk(false)} />}
-          <span>wearstyling</span>
-        </Link>
-        <nav className="nav" data-open={open} aria-label="Main">
-          {LINKS.map(([href, label]) => (
-            <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>
-          ))}
+      <Announcement messages={site.announcement.split("\n").map((m) => m.trim()).filter(Boolean)} />
+      <header className="header">
+        <div className="container header-top"><Logo /><Wordmark /><Tools /></div>
+        <form className="search container" role="search" onSubmit={search}>
+          <input type="search" placeholder="Search earrings" aria-label="Search earrings" value={query} onChange={(e) => { setQuery(e.target.value); setFilter("All"); }} />
+          <button type="submit">Search</button>
+        </form>
+        <nav className="nav" aria-label="Main">
+          {LINKS.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
         </nav>
-        <div className="tools">
-          <button type="button" className="icon-btn" onClick={flipTheme} aria-label="Switch between light and dark"><SunIcon /><MoonIcon /></button>
-          <Link href="/saved" className="icon-btn" aria-label={`Saved earrings, ${saved.length}`}><HeartIcon on={saved.length > 0} /></Link>
-          <button type="button" className="icon-btn" onClick={() => setBagOpen(true)} aria-label={`Open bag, ${count} ${count === 1 ? "pair" : "pairs"}`}>
-            <BagIcon />{count > 0 && <b>{count}</b>}
-          </button>
-          <button type="button" className="icon-btn menu-btn" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>{open ? <CloseIcon /> : <MenuIcon />}</button>
-        </div>
       </header>
+      {/* The small header that follows the visitor down the page */}
+      <div className="mini" data-on={small} inert={!small}>
+        <div className="container"><Logo /><Wordmark /><Tools /></div>
+      </div>
     </>
   );
 }

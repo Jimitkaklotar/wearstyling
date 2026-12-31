@@ -1,4 +1,4 @@
-import { drawSmall } from "@/lib/colours";
+import { drawSmall } from "@/lib/shrink";
 
 /** Shrinks a photo in the browser, then uploads it. Returns its address. */
 export async function uploadPhoto(file: File): Promise<string> {

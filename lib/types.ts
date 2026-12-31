@@ -41,24 +41,28 @@ export type Product = {
   look: Look | null;
 };
 
-export type Colour = { name: string; hex: string };
-
 export type Catalog = {
   categories: string[];
   products: Product[];
-  studio: { price: number; colours: Colour[] };
   site: {
     logo: string;
+    /** One message per line; the shop shows them in turn. */
     announcement: string;
     heroTitle: string;
     heroText: string;
     storyTitle: string;
     storyText: string;
     storyPhoto: string;
+    customDesign: string;
+    customOutfit: string;
+    customResult: string;
     whatsapp: string;
     instagram: string;
   };
   gallery: { image: string; caption: string }[];
+  /** Reviews typed in as text. */
+  messages: { name: string; text: string }[];
+  /** Reviews as screenshots. */
   reviews: string[];
   updatedAt: string;
 };

@@ -9,7 +9,7 @@ import { RENDER_FOR } from "./ShopProvider";
 const StageCanvas = dynamic(() => import("@/components/three/StageCanvas"), { ssr: false });
 
 /** A 3D pair the visitor can turn by dragging or with the arrow keys. */
-export function Stage({ look, label }: { look: Look; label: string }) {
+export function Stage({ look, label, hint = true }: { look: Look; label: string; hint?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const near = useInView(box, "300px");
   const loaded = useRef(false);
@@ -61,7 +61,7 @@ export function Stage({ look, label }: { look: Look; label: string }) {
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys}>
       {can === false && <img src={`/renders/${RENDER_FOR[look.design]}.webp`} alt="" />}
       {can && loaded.current && <StageCanvas look={look} spin={spin} active={near} still={still} />}
-      {can && <span className="stage-hint" aria-hidden="true">Drag to turn</span>}
+      {can && hint && <span className="stage-hint" aria-hidden="true">Drag to turn</span>}
     </div>
   );
 }
