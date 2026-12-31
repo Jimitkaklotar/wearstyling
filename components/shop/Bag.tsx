@@ -79,7 +79,7 @@ export function Bag() {
             </ul>
             {count > 0 && (
               <form className="bag-form" onSubmit={(e) => { e.preventDefault(); whatsapp(); }}>
-                <p className="bag-total"><span>Estimated total</span><strong>{formatPrice(total)}</strong></p>
+                <p className="bag-total"><span>Estimated total</span><strong>{total}</strong></p>
                 <label htmlFor="buyer">Your name</label>
                 <input id="buyer" ref={field} value={name} maxLength={60} autoComplete="name" aria-describedby="bag-error" aria-invalid={!!error} onChange={(e) => { setName(e.target.value); setError(""); }} />
                 <p id="bag-error" className="error" role="alert">{error}</p>

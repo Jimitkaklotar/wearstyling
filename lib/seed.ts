@@ -1,8 +1,47 @@
+import { seedParts } from "./seedParts";
+import { defaultTexts } from "./texts";
 import type { Catalog, Product } from "./types";
 
 const base = { photos: [], description: "", soldOut: false, options: [], tag: "" };
 
 const products: Product[] = [
+  // Real earrings. A price of 0 shows "Ask for price" until one is set in the manager.
+  {
+    ...base, id: "pink-and-yellow-double-jhumka", name: "Pink and Yellow Double Jhumka", price: 0, categories: ["Party"], tag: "New", bestSeller: false,
+    description: "A round yellow and pink stud with sparkling stones, above two bells, one pink and one yellow.",
+    image: "/photos/pink-and-yellow-double-jhumka.webp", look: null,
+    model: { image: "/photos/pink-and-yellow-double-jhumka-3d.webp", pair: false, depth: 0.45, parts: seedParts["pink-and-yellow-double-jhumka"] },
+  },
+  {
+    ...base, id: "red-and-white-chandbali", name: "Red and White Chandbali", price: 0, categories: ["Florals", "Party"], tag: "New", bestSeller: false,
+    description: "White flowers over a red and white crescent, with four little bells that move as you do.",
+    image: "/photos/red-and-white-chandbali.webp", look: null,
+    model: { image: "/photos/red-and-white-chandbali-3d.webp", pair: false, depth: 0.45, parts: seedParts["red-and-white-chandbali"] },
+  },
+  {
+    ...base, id: "pink-lotus-studs", name: "Pink Lotus Studs", price: 0, categories: ["Florals", "Everyday"], tag: "New", bestSeller: false,
+    description: "A pink lotus on a row of green, finished with golden pearl drops.",
+    image: "/photos/pink-lotus-studs.webp", look: null,
+    model: { image: "/photos/pink-lotus-studs-3d.webp", pair: false, depth: 0.45, parts: seedParts["pink-lotus-studs"] },
+  },
+  {
+    ...base, id: "blue-mirror-jhumka", name: "Blue Mirror Jhumka", price: 0, categories: ["Party"], tag: "New", bestSeller: false,
+    description: "A drop-shaped mirror framed in navy and sky blue, with pearls and three small bells.",
+    image: "/photos/blue-mirror-jhumka.webp", look: null,
+    model: { image: "/photos/blue-mirror-jhumka-3d.webp", pair: false, depth: 0.45, parts: seedParts["blue-mirror-jhumka"] },
+  },
+  {
+    ...base, id: "pink-mirror-jhumka", name: "Pink Mirror Jhumka", price: 0, categories: ["Party"], tag: "New", bestSeller: false,
+    description: "Two pearl-edged mirrors, one triangle and one square, above a bright pink bell.",
+    image: "/photos/pink-mirror-jhumka.webp", look: null,
+    model: { image: "/photos/pink-mirror-jhumka-3d.webp", pair: false, depth: 0.45, parts: seedParts["pink-mirror-jhumka"] },
+  },
+  {
+    ...base, id: "green-mirror-jhumka", name: "Green Mirror Jhumka", price: 0, categories: ["Party"], tag: "New", bestSeller: false,
+    description: "A green mirror frame ringed in white, with five bells on long pearl chains.",
+    image: "/photos/green-mirror-jhumka.webp", look: null,
+    model: { image: "/photos/green-mirror-jhumka-3d.webp", pair: false, depth: 0.45, parts: seedParts["green-mirror-jhumka"] },
+  },
   {
     ...base, id: "rooperi-jhumka", name: "Rooperi Jhumka", price: 499, categories: ["Party"], tag: "New", bestSeller: false,
     description: "A flower stud, a square mirror and a bell that swings when you do.",
@@ -94,6 +133,12 @@ export const seed: Catalog = {
     { image: "/renders/sunset.webp", caption: "Made for the Plot" },
     { image: "/renders/pearl.webp", caption: "Soft Girl Things" },
   ],
+  hero: {
+    left: { design: "bloom", primary: "#b48bd6", secondary: "#a9c79a", metal: "gold", mixed: true },
+    right: { design: "leaf", primary: "#d9618c", secondary: "#8a63bd", metal: "gold", mixed: true },
+  },
+  texts: defaultTexts,
+  hidden: ["product3d"],
   messages: [],
   reviews: [],
   updatedAt: "",

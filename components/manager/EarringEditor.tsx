@@ -1,18 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { DESIGN_NAMES, DESIGNS, METAL_NAMES, METALS, type Look, type Product } from "@/lib/types";
-import { Stage } from "@/components/shop/Stage";
+import type { Look, Product } from "@/lib/types";
+import { LookEditor } from "./LookEditor";
+import { ModelMaker } from "./ModelMaker";
 import { Photo, PhotoButton } from "./Photo";
 
 const FIRST_LOOK: Look = { design: "jhumka", primary: "#e0337a", secondary: "#fbf3e6", metal: "gold" };
 
-export function EarringEditor({ product, isNew, categories, onSave, onDelete, onClose }: {
-  product: Product; isNew: boolean; categories: string[]; onSave: (p: Product) => void; onDelete: () => void; onClose: () => void;
+export function EarringEditor({ product, isNew, show3D, categories, onSave, onDelete, onClose }: {
+  product: Product; isNew: boolean; show3D: boolean; categories: string[]; onSave: (p: Product) => void; onDelete: () => void; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [p, setP] = useState(product);
   const set = (change: Partial<Product>) => setP((old) => ({ ...old, ...change }));
-  const setLook = (change: Partial<Look>) => setP((old) => ({ ...old, look: { ...(old.look ?? FIRST_LOOK), ...change } }));
   useEffect(() => { dialog.current?.showModal(); }, []);
   const close = () => {
     if (JSON.stringify(p) === JSON.stringify(product) || confirm("Close without keeping these changes?")) onClose();
@@ -25,7 +25,7 @@ export function EarringEditor({ product, isNew, categories, onSave, onDelete, on
 
         <div className="m-two">
           <label className="field">Name<input required maxLength={80} value={p.name} onChange={(e) => set({ name: e.target.value })} /></label>
-          <label className="field">Price ₹<input required type="number" min={0} max={1000000} step={1} value={Number.isNaN(p.price) ? "" : p.price} onChange={(e) => set({ price: e.target.valueAsNumber })} /></label>
+          <label className="field">Price ₹ (0 shows &quot;Ask for price&quot;)<input required type="number" min={0} max={1000000} step={1} value={Number.isNaN(p.price) ? "" : p.price} onChange={(e) => set({ price: e.target.valueAsNumber })} /></label>
         </div>
         <label className="field">Description<textarea rows={3} maxLength={1000} value={p.description} onChange={(e) => set({ description: e.target.value })} /></label>
 
@@ -57,6 +57,7 @@ export function EarringEditor({ product, isNew, categories, onSave, onDelete, on
                 <label className="field">Name<input required maxLength={40} value={o.name} onChange={(e) => edit({ name: e.target.value })} /></label>
                 <label className="field">Price ₹<input required type="number" min={0} max={1000000} step={1} value={Number.isNaN(o.price) ? "" : o.price} onChange={(e) => edit({ price: e.target.valueAsNumber })} /></label>
                 <Photo label="Photo" value={o.image} onChange={(image) => edit({ image })} />
+                {show3D && <details className="m-option-3d" open={!!o.model}><summary>3D for this option</summary><ModelMaker photo={o.image} model={o.model ?? null} onChange={(model) => edit({ model })} /></details>}
                 <button type="button" className="text-btn" onClick={() => set({ options: p.options.filter((_, j) => j !== i) })}>Delete option</button>
               </div>
             );
@@ -64,21 +65,13 @@ export function EarringEditor({ product, isNew, categories, onSave, onDelete, on
           {p.options.length < 12 && <button type="button" className="m-btn" onClick={() => set({ options: [...p.options, { name: "", price: p.price, image: "" }] })}>Add an option</button>}
         </fieldset>
 
-        <fieldset><legend>3D preview</legend>
-          <label className="m-check"><input type="checkbox" checked={!!p.look} onChange={(e) => set({ look: e.target.checked ? (product.look ?? FIRST_LOOK) : null })} /> Show this earring in 3D</label>
-          {p.look && (
-            <div className="m-look">
-              <Stage look={p.look} label="3D preview" />
-              <div>
-                <label className="field">Design<select value={p.look.design} onChange={(e) => setLook({ design: e.target.value as Look["design"] })}>{DESIGNS.map((d) => <option key={d} value={d}>{DESIGN_NAMES[d]}</option>)}</select></label>
-                <label className="field">Metal<select value={p.look.metal} onChange={(e) => setLook({ metal: e.target.value as Look["metal"] })}>{METALS.map((m) => <option key={m} value={m}>{METAL_NAMES[m]}</option>)}</select></label>
-                <label className="m-colour"><input type="color" value={p.look.primary} onChange={(e) => setLook({ primary: e.target.value })} /> Main colour</label>
-                <label className="m-colour"><input type="color" value={p.look.secondary} onChange={(e) => setLook({ secondary: e.target.value })} /> Second colour</label>
-                <label className="m-check"><input type="checkbox" checked={!!p.look.mixed} onChange={(e) => setLook({ mixed: e.target.checked })} /> Mismatched pair</label>
-              </div>
-            </div>
+        {show3D && <fieldset><legend>3D preview</legend>
+          <ModelMaker photo={p.image} model={p.model ?? null} onChange={(model) => set({ model })} />
+          {!p.model && <label className="m-check"><input type="checkbox" checked={!!p.look} onChange={(e) => set({ look: e.target.checked ? (product.look ?? FIRST_LOOK) : null })} /> Or show a ready-made 3D design</label>}
+          {!p.model && p.look && (
+            <LookEditor look={p.look} onChange={(look) => set({ look })} />
           )}
-        </fieldset>
+        </fieldset>}
 
         <footer>
           {!isNew && <button type="button" className="text-btn danger" onClick={() => confirm(`Delete ${p.name}? It leaves the shop when you save.`) && onDelete()}>Delete earring</button>}

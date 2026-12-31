@@ -5,6 +5,8 @@
   "engines": { "node": ">=20.9" },
   "scripts": {
     "setup": "node scripts/setup.mjs",
+    "db": "node scripts/connect-db.mjs",
+    "vercel": "node scripts/copy-for-vercel.mjs",
     "photos": "node scripts/fetch-photos.mjs",
     "predev": "node scripts/fetch-photos.mjs",
     "dev": "next dev",

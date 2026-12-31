@@ -8,8 +8,8 @@ import { useShop } from "./ShopProvider";
 import { ThemeButton } from "./ThemeButton";
 
 const LINKS = [
-  ["/#best-loved", "Bestsellers"], ["/#customize", "Customise"], ["/#collections", "Collections"],
-  ["/#shop", "All earrings"], ["/#social", "Our world"], ["/#about", "Our story"],
+  ["/#best-loved", "menuBest", "best"], ["/#customize", "menuCustom", "customize"], ["/#collections", "menuCollections", "collections"],
+  ["/#shop", "menuShop", "shop"], ["/#social", "menuSocial", "social"], ["/#about", "menuAbout", "about"],
 ] as const;
 
 function Logo() {
@@ -22,7 +22,8 @@ function Logo() {
   );
 }
 function Wordmark() {
-  return <Link href="/" className="wordmark" aria-label="Wearstyling home"><b>wearstyling</b><span>Style your way</span></Link>;
+  const { texts } = useShop();
+  return <Link href="/" className="wordmark" aria-label={`${texts.shopName} home`}><b>{texts.shopName}</b>{texts.tagline && <span>{texts.tagline}</span>}</Link>;
 }
 function Tools() {
   const { count, saved, setBagOpen } = useShop();
@@ -36,7 +37,7 @@ function Tools() {
 }
 
 export function Header() {
-  const { site, query, setQuery, setFilter } = useShop();
+  const { site, texts, hidden, query, setQuery, setFilter } = useShop();
   const path = usePathname();
   const router = useRouter();
   const [small, setSmall] = useState(false);
@@ -62,7 +63,7 @@ export function Header() {
           <button type="submit">Search</button>
         </form>
         <nav className="nav" aria-label="Main">
-          {LINKS.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+          {LINKS.filter(([, , section]) => !hidden.includes(section)).map(([href, label]) => <Link key={href} href={href}>{texts[label]}</Link>)}
         </nav>
       </header>
       {/* The small header that follows the visitor down the page */}

@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
-import type { Look } from "@/lib/types";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import type { Look, Model } from "@/lib/types";
 import type { Spin } from "@/components/three/StageCanvas";
 import { useCan3D, useInView, useReducedMotion } from "./hooks";
 import { RENDER_FOR } from "./ShopProvider";
@@ -9,11 +9,12 @@ import { RENDER_FOR } from "./ShopProvider";
 const StageCanvas = dynamic(() => import("@/components/three/StageCanvas"), { ssr: false });
 
 /** A 3D pair the visitor can turn by dragging or with the arrow keys. */
-export function Stage({ look, label, hint = true }: { look: Look; label: string; hint?: boolean }) {
+export function Stage({ look, model, label, hint = true }: { look?: Look | null; model?: Model | null; label: string; hint?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const near = useInView(box, "300px");
   const loaded = useRef(false);
   if (near) loaded.current = true;
+  const [broken, setBroken] = useState("");
   const can = useCan3D();
   const still = useReducedMotion();
   const spin = useRef<Spin>({ x: 0.05, y: -0.35, held: false, free: -1e9 });
@@ -56,11 +57,15 @@ export function Stage({ look, label, hint = true }: { look: Look; label: string;
     spin.current.y += e.key === "ArrowLeft" ? -0.4 : 0.4;
   };
 
+  const failed = !!model && broken === model.image;
+  const flat = can === false || failed;
+  const picture = model?.image ?? (look && `/renders/${RENDER_FOR[look.design]}.webp`);
+
   return (
     <div ref={box} className="stage arch" tabIndex={0} role="img" aria-label={`${label}. Drag, or use the left and right arrow keys, to turn it.`}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys}>
-      {can === false && <img src={`/renders/${RENDER_FOR[look.design]}.webp`} alt="" />}
-      {can && loaded.current && <StageCanvas look={look} spin={spin} active={near} still={still} />}
+      {flat && picture && <img src={picture} alt="" />}
+      {can && !failed && loaded.current && <StageCanvas look={look} model={model} spin={spin} active={near} still={still} onFail={() => setBroken(model?.image ?? "")} />}
       {can && hint && <span className="stage-hint" aria-hidden="true">Drag to turn</span>}
     </div>
   );

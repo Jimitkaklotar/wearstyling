@@ -306,6 +306,9 @@ fieldset { min-width: 0; }
 .footer-links svg { width: 1.375rem; height: 1.375rem; }
 .footer-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.500rem 2rem; font-size: 0.9375rem; }
 .whatsapp { position: fixed; z-index: 15; left: 1.375rem; bottom: 1.375rem; display: flex; align-items: center; gap: 0.625rem; min-height: 3.250rem; padding: 0 1.375rem 0 1.125rem; border-radius: 6rem; background: #128748; color: #fff; font-weight: 600; text-decoration: none; box-shadow: 0 0.750rem 1.875rem rgb(18 100 60 / 34%); transition: transform 0.25s; }
+/* Only the icon on earring pages, so it never covers the small photos */
+body:has(.product) .whatsapp { left: 0.5rem; padding: 0 0.875rem; }
+body:has(.product) .whatsapp span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .whatsapp:hover { transform: translateY(-0.1875rem); }
 .whatsapp svg { width: 1.500rem; height: 1.500rem; }
 

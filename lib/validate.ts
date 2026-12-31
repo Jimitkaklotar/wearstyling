@@ -1,4 +1,5 @@
-import { DESIGNS, METALS, type Catalog, type Look, type Product } from "./types";
+import { SECTIONS, TEXT_FIELDS, type SectionKey, type TextKey, type Texts } from "./texts";
+import { BEADS, DESIGNS, METALS, type Catalog, type Look, type Model, type Parts, type Product } from "./types";
 
 type Obj = Record<string, unknown>;
 export class InvalidError extends Error {}
@@ -33,6 +34,30 @@ function look(v: unknown, name: string): Look | null {
   return { design, metal, primary: hex(o.primary, name), secondary: hex(o.secondary, name), mixed: !!o.mixed };
 }
 
+function tracing(v: unknown, name: string): Parts {
+  const o = obj(v, "3D parts");
+  const line = (x: unknown): number[] =>
+    list(x, `${name}: a 3D outline`, 400).map((n) => (typeof n === "number" && n > -1 && n < 20 ? Math.round(n * 1e4) / 1e4 : fail(`${name}: a 3D outline is not valid.`)));
+  return {
+    mirrors: list(o.mirrors, `${name}: mirrors`, 20).map(line),
+    rounds: list(o.rounds, `${name}: round parts`, 30).map(line),
+    beads: list(o.beads, `${name}: bead rows`, 120).map((x) => {
+      const b = obj(x, "Bead row");
+      const kind = (Object.keys(BEADS) as (keyof typeof BEADS)[]).find((k) => k === b.kind) ?? fail(`${name}: choose a kind of bead.`);
+      const size = typeof b.size === "number" && b.size > 0.001 && b.size < 0.3 ? Math.round(b.size * 1e4) / 1e4 : fail(`${name}: a bead size is not valid.`);
+      return { kind, size, line: line(b.line) };
+    }),
+  };
+}
+
+function model(v: unknown, name: string): Model | null {
+  if (!v) return null;
+  const o = obj(v, "3D photo");
+  const src = image(o.image) || fail(`${name}: the 3D photo is missing.`);
+  if (typeof o.depth !== "number" || !(o.depth >= 0.1 && o.depth <= 2)) fail(`${name}: the 3D roundness is not valid.`);
+  return { image: src, pair: !!o.pair, depth: o.depth as number, ...(o.parts ? { parts: tracing(o.parts, name) } : {}) };
+}
+
 function product(v: unknown, categories: string[]): Product {
   const o = obj(v, "Earring");
   const name = text(o.name, "Earring name", 80, true);
@@ -41,7 +66,7 @@ function product(v: unknown, categories: string[]): Product {
   const options = list(o.options, `${name} options`, 12).map((x) => {
     const p = obj(x, "Option");
     const n = text(p.name, `${name}: option name`, 40, true);
-    return { name: n, price: price(p.price, `${name}, ${n}`), image: image(p.image) };
+    return { name: n, price: price(p.price, `${name}, ${n}`), image: image(p.image), model: model(p.model, `${name}, ${n}`) };
   });
   if (new Set(options.map((p) => p.name)).size !== options.length) fail(`${name}: two options have the same name.`);
   return {
@@ -55,6 +80,7 @@ function product(v: unknown, categories: string[]): Product {
     bestSeller: !!o.bestSeller,
     soldOut: !!o.soldOut,
     look: look(o.look, name),
+    model: model(o.model, name),
   };
 }
 
@@ -66,6 +92,8 @@ export function parseCatalog(v: unknown): Catalog {
   const twice = products.find((p, i) => products.findIndex((q) => q.id === p.id) !== i);
   if (twice) fail(`${twice.name}: another earring already uses the web address "${twice.id}".`);
   const site = obj(o.site, "Shop details");
+  const hero = obj(o.hero, "3D earrings");
+  const texts = obj(o.texts, "Page text");
   const whatsapp = text(site.whatsapp, "WhatsApp number", 20, true).replace(/\D/g, "");
   if (whatsapp.length < 10 || whatsapp.length > 15) fail("Enter the WhatsApp number with its country code, like 91 98765 43210.");
   const instagram = text(site.instagram, "Instagram name", 31, true).replace(/^@/, "");
@@ -94,6 +122,17 @@ export function parseCatalog(v: unknown): Catalog {
       return { name: text(x.name, "Reviewer name", 60, true), text: text(x.text, "Review", 500, true) };
     }),
     reviews: images(o.reviews, "Reviews", 40),
+    hero: {
+      left: look(hero.left, "Left 3D earrings") ?? fail("Choose the left 3D earrings."),
+      right: look(hero.right, "Right 3D earrings") ?? fail("Choose the right 3D earrings."),
+    },
+    texts: Object.fromEntries(
+      Object.entries(TEXT_FIELDS).map(([key, field]) => {
+        const value = text(texts[key], field.label, field.max ?? 160);
+        return [key, value || (field.optional ? "" : field.text)]; // a needed line that is left empty goes back to its first wording
+      }),
+    ) as Texts,
+    hidden: (Object.keys(SECTIONS) as SectionKey[]).filter((s) => list(o.hidden, "Hidden sections", 20).includes(s)),
     updatedAt: text(o.updatedAt, "Version", 40),
   };
 }

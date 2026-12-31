@@ -8,7 +8,7 @@ export function ProductCard({ product: p }: { product: Product }) {
   const { saved, toggleSaved } = useShop();
   const on = saved.includes(p.id);
   const label = p.soldOut ? "Sold out" : p.bestSeller ? "★ Best seller" : p.tag;
-  const low = Math.min(p.price, ...p.options.map((o) => o.price));
+  const low = Math.min(p.price, ...p.options.map((o) => o.price).filter(Boolean));
   return (
     <article className="card card-rise" data-off={p.soldOut}>
       <Link href={`/earrings/${p.id}`}>

@@ -7,13 +7,18 @@ import { pictureFallback, useShop } from "./ShopProvider";
 import { Stage } from "./Stage";
 
 export function ProductView({ product: p }: { product: Product }) {
-  const { add, saved, toggleSaved, products, say, site } = useShop();
+  const { add, saved, toggleSaved, products, say, site, hidden } = useShop();
   const [option, setOption] = useState("");
   const [qty, setQty] = useState(1);
   const [note, setNote] = useState("");
   const chosen = p.options.find((o) => o.name === option);
-  const photos = [chosen?.image || p.image, ...p.photos].filter((src) => src && !(p.look && src.startsWith("/renders/")));
+  const with3D = !hidden.includes("product3d");
+  const photos = [chosen?.image || p.image, ...p.photos].filter((src) => src && !(with3D && p.look && src.startsWith("/renders/")));
+  // A style with its own photo shows its own 3D, or none; other styles share the earring's 3D
+  const shape = !with3D ? null : chosen?.model ? { model: chosen.model } : chosen?.image ? null : p.model ? { model: p.model } : p.look ? { look: p.look } : null;
   const [view, setView] = useState<number | "3d">(photos.length ? 0 : "3d");
+  const in3D = view === "3d" && !!shape;
+  const at = view === "3d" ? 0 : view;
   const on = saved.includes(p.id);
   const more = products.filter((x) => x.id !== p.id && x.categories.some((c) => p.categories.includes(c))).slice(0, 4);
 
@@ -33,20 +38,20 @@ export function ProductView({ product: p }: { product: Product }) {
     <div className="product">
       <div className="product-top container">
         <div className="gallery">
-          {view === "3d" && p.look ? (
-            <Stage look={p.look} label={`3D preview of ${p.name}`} />
+          {in3D ? (
+            <Stage {...shape} label={`3D preview of ${p.name}`} />
           ) : (
-            <span className="arch big">{photos[view as number] && <img src={photos[view as number]} alt={`${p.name} earrings`} onError={pictureFallback(p.look)} />}</span>
+            <span className="arch big">{photos[at] && <img src={photos[at]} alt={`${p.name} earrings`} onError={pictureFallback(p.look)} />}</span>
           )}
-          {(photos.length > 1 || (photos.length > 0 && p.look)) && (
+          {(photos.length > 1 || (photos.length > 0 && shape)) && (
             <div className="thumbs">
               {photos.map((src, i) => (
-                <button key={src + i} type="button" aria-label={`Photo ${i + 1}`} aria-pressed={view === i} onClick={() => setView(i)}><img src={src} alt="" /></button>
+                <button key={src + i} type="button" aria-label={`Photo ${i + 1}`} aria-pressed={!in3D && at === i} onClick={() => setView(i)}><img src={src} alt="" /></button>
               ))}
-              {p.look && <button type="button" className="see-3d" aria-pressed={view === "3d"} onClick={() => setView("3d")}>See in 3D</button>}
+              {shape && <button type="button" className="see-3d" aria-pressed={in3D} onClick={() => setView("3d")}>See in 3D</button>}
             </div>
           )}
-          {view === "3d" && <p className="hint">This is a 3D preview. Your handmade pair may look slightly different.</p>}
+          {in3D && <p className="hint">This is a 3D preview. Your handmade pair may look slightly different.</p>}
         </div>
 
         <div className="buy">
@@ -58,7 +63,7 @@ export function ProductView({ product: p }: { product: Product }) {
               <legend>Style</legend>
               <div className="chips">
                 {["", ...p.options.map((o) => o.name)].map((n) => (
-                  <button key={n} type="button" aria-pressed={option === n} onClick={() => { setOption(n); if (photos.length) setView(0); }}>{n || "Original"}</button>
+                  <button key={n} type="button" aria-pressed={option === n} onClick={() => { setOption(n); if (!in3D && photos.length) setView(0); }}>{n || "Original"}</button>
                 ))}
               </div>
             </fieldset>

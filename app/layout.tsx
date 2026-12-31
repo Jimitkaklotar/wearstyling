@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import type { ReactNode } from "react";
+import { siteUrl } from "@/lib/url";
 import { motionScript } from "@/lib/motion";
 import "./globals.css";
 
@@ -8,7 +9,7 @@ const sans = DM_Sans({ subsets: ["latin", "latin-ext"], variable: "--sans" });
 const serif = Playfair_Display({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], variable: "--serif" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(siteUrl()),
   title: { default: "Wearstyling | Handmade earrings, made to match", template: "%s | Wearstyling" },
   description: "Handmade, lightweight earrings, customised to match your outfit. Order on WhatsApp or Instagram.",
   openGraph: { siteName: "Wearstyling", type: "website", images: [{ url: "/share.jpg", width: 1200, height: 630 }] },

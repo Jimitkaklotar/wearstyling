@@ -10,6 +10,10 @@ export async function uploadPhoto(file: File): Promise<string> {
     throw new Error(`"${file.name}" could not be opened. Use a JPG, PNG or WebP photo.`);
   }
   if (!blob) throw new Error(`"${file.name}" could not be read.`);
+  return uploadBlob(blob);
+}
+
+export async function uploadBlob(blob: Blob): Promise<string> {
   const res = await fetch("/api/uploads", { method: "POST", body: blob });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error ?? "The photo was not saved.");

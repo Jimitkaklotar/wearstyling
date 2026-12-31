@@ -2,14 +2,17 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useRef, type RefObject } from "react";
 import * as THREE from "three";
-import type { Look } from "@/lib/types";
+import type { Look, Model } from "@/lib/types";
 import { Pair } from "./Earring";
+import { PhotoPair } from "./PhotoPair";
 import { StudioLight } from "./parts";
 
 /** `free` is when the visitor last let go, so the pair can drift back to face them. */
 export type Spin = { x: number; y: number; held: boolean; free: number };
 
-function Turntable({ look, spin, still }: { look: Look; spin: RefObject<Spin>; still: boolean }) {
+type Shown = { look?: Look | null; model?: Model | null; still: boolean; onFail?: () => void };
+
+function Turntable({ look, model, spin, still, onFail }: Shown & { spin: RefObject<Spin> }) {
   const group = useRef<THREE.Group>(null);
   useFrame(({ viewport, clock }, dt) => {
     const g = group.current;
@@ -27,16 +30,16 @@ function Turntable({ look, spin, still }: { look: Look; spin: RefObject<Spin>; s
   });
   return (
     <group ref={group} rotation={[0.05, -0.35, 0]}>
-      <Pair look={look} still={still} gap={0.7} />
+      {model ? <PhotoPair model={model} still={still} onFail={onFail} /> : look && <Pair look={look} still={still} gap={0.7} />}
     </group>
   );
 }
 
-export default function StageCanvas({ look, spin, active, still }: { look: Look; spin: RefObject<Spin>; active: boolean; still: boolean }) {
+export default function StageCanvas({ spin, active, ...shown }: Shown & { spin: RefObject<Spin>; active: boolean }) {
   return (
     <Canvas dpr={[0.4, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 28, position: [0, 0, 7.4] }} gl={{ alpha: true, antialias: true }}>
       <StudioLight />
-      <Turntable look={look} spin={spin} still={still} />
+      <Turntable {...shown} spin={spin} />
     </Canvas>
   );
 }

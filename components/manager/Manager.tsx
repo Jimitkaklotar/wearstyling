@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { formatPrice, type Catalog, type Product } from "@/lib/types";
+import { SECTIONS, TEXT_GROUPS, type SectionKey, type TEXT_FIELDS, type TextKey } from "@/lib/texts";
 import { EarringEditor } from "./EarringEditor";
+import { LookEditor } from "./LookEditor";
 import { Photo, PhotoButton } from "./Photo";
+import { Start } from "./Start";
 
-const TABS = ["Earrings", "Categories", "Photos and reviews", "Shop details"] as const;
+const TABS = ["Start", "Earrings", "Categories", "Photos and reviews", "Page text", "3D and sections", "Shop details"] as const;
 
 const slug = (name: string) => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "earring";
 function freeId(name: string, products: Product[]) {
@@ -17,10 +20,10 @@ const blank = (categories: string[]): Product => ({
   id: "", name: "", price: 499, categories: categories.slice(0, 1), description: "", image: "", photos: [], tag: "New", bestSeller: false, soldOut: false, options: [], look: null,
 });
 
-export function Manager({ initial }: { initial: Catalog }) {
+export function Manager({ initial, storage }: { initial: Catalog; storage: "database" | "folder" | "none" }) {
   const [saved, setSaved] = useState(initial);
   const [shop, setShop] = useState(initial);
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Earrings");
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Start");
   const [editing, setEditing] = useState<Product | null>(null);
   const [query, setQuery] = useState("");
   const [only, setOnly] = useState("");
@@ -111,13 +114,16 @@ export function Manager({ initial }: { initial: Catalog }) {
   return (
     <div className="manager">
       <aside>
-        <p className="wordmark">wearstyling</p>
+        <p className="wordmark">{shop.texts.shopName}</p>
         <nav aria-label="Manager">{TABS.map((t) => <button key={t} type="button" aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)}>{t}</button>)}</nav>
         <div className="m-foot"><a href="/" target="_blank" rel="noopener">View shop</a><button type="button" onClick={signOut}>Sign out</button></div>
       </aside>
 
       <main>
         <h1>{tab}</h1>
+        {storage === "none" && <p className="m-warn" role="alert">This site has no database yet, so nothing can be saved. Add <code>MONGODB_URI</code> in Vercel under Settings, Environment Variables, then redeploy.</p>}
+
+        {tab === "Start" && <Start shop={shop} open={setTab} onDeleteDrawings={() => edit({ products: shop.products.filter((p) => p.image && !p.image.startsWith("/renders/")) })} />}
 
         {tab === "Earrings" && (
           <>
@@ -142,7 +148,7 @@ export function Manager({ initial }: { initial: Catalog }) {
                   <button type="button" className="m-row" onClick={() => setEditing(p)}>
                     <span className="bag-pic">{p.image && <img src={p.image} alt="" loading="lazy" />}</span>
                     <span><strong>{p.name}</strong><small>{p.categories.join(", ") || "No category"}</small></span>
-                    <span className="m-flags">{p.soldOut && <em>Sold out</em>}{p.bestSeller && <em>Best seller</em>}{p.look && <em>3D</em>}</span>
+                    <span className="m-flags">{p.soldOut && <em>Sold out</em>}{p.bestSeller && <em>Best seller</em>}{(!p.image || p.image.startsWith("/renders/")) && <em className="m-need">Needs photo</em>}</span>
                     <b>{formatPrice(p.price)}</b>
                   </button>
                   {!q && !only && <span className="m-move"><button type="button" aria-label={`Move ${p.name} up`} disabled={shop.products[0].id === p.id} onClick={() => move(p.id, -1)}>↑</button><button type="button" aria-label={`Move ${p.name} down`} disabled={shop.products[shop.products.length - 1].id === p.id} onClick={() => move(p.id, 1)}>↓</button></span>}
@@ -204,6 +210,37 @@ export function Manager({ initial }: { initial: Catalog }) {
           </>
         )}
 
+        {tab === "Page text" && (
+          <>
+            <p className="lead">Every other line on the shop. Fields marked optional can be left empty to hide that line.</p>
+            {Object.entries(TEXT_GROUPS).map(([group, fields]) => (
+              <details key={group} className="m-text">
+                <summary>{group}</summary>
+                <div className="m-form">
+                  {(Object.entries(fields) as [TextKey, (typeof TEXT_FIELDS)[TextKey]][]).map(([key, field]) => {
+                    const props = { maxLength: field.max ?? 160, value: shop.texts[key], placeholder: field.optional ? "" : field.text, onChange: (e: { target: { value: string } }) => edit({ texts: { ...shop.texts, [key]: e.target.value } }) };
+                    return <label key={key} className="field">{field.label}{field.optional ? " (optional)" : ""}{field.long ? <textarea rows={2} {...props} /> : <input {...props} />}</label>;
+                  })}
+                </div>
+              </details>
+            ))}
+          </>
+        )}
+
+        {tab === "3D and sections" && (
+          <>
+            <h2>Left 3D earrings</h2>
+            <LookEditor look={shop.hero.left} onChange={(left) => edit({ hero: { ...shop.hero, left } })} />
+            <h2>Right 3D earrings</h2>
+            <LookEditor look={shop.hero.right} onChange={(right) => edit({ hero: { ...shop.hero, right } })} />
+            <h2>Sections on the home page</h2>
+            <p className="hint">Untick a section to hide it and its menu link.</p>
+            <div className="m-sections">{(Object.entries(SECTIONS) as [SectionKey, string][]).map(([key, name]) => (
+              <label key={key} className="m-check"><input type="checkbox" checked={!shop.hidden.includes(key)} onChange={(e) => edit({ hidden: e.target.checked ? shop.hidden.filter((h) => h !== key) : [...shop.hidden, key] })} /> {name}</label>
+            ))}</div>
+          </>
+        )}
+
         {tab === "Shop details" && (
           <div className="m-form">
             <label className="field">Messages at the top of every page, one per line<textarea rows={4} maxLength={600} value={shop.site.announcement} onChange={(e) => site({ announcement: e.target.value })} /></label>
@@ -222,7 +259,7 @@ export function Manager({ initial }: { initial: Catalog }) {
         {changed && <><button type="button" className="text-btn" disabled={busy} onClick={() => confirm("Undo every change since your last save?") && (setShop(saved), setMessage(null))}>Undo all</button><button type="button" className="btn" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save my shop"}</button></>}
       </div>
 
-      {editing && <EarringEditor key={editing.id || "new"} product={editing} isNew={!editing.id} categories={shop.categories} onSave={keep} onClose={() => setEditing(null)}
+      {editing && <EarringEditor key={editing.id || "new"} product={editing} isNew={!editing.id} show3D={!shop.hidden.includes("product3d")} categories={shop.categories} onSave={keep} onClose={() => setEditing(null)}
         onDelete={() => { edit({ products: shop.products.filter((p) => p.id !== editing.id) }); setEditing(null); }} />}
     </div>
   );

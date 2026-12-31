@@ -8,9 +8,11 @@ export type FullLine = Line & { name: string; detail: string; image: string; pri
 type Shop = {
   products: Product[];
   site: Catalog["site"];
+  texts: Catalog["texts"];
+  hidden: Catalog["hidden"];
   lines: FullLine[];
   count: number;
-  total: number;
+  total: string;
   add: (line: Omit<Line, "key">) => void;
   setQty: (key: string, qty: number) => void;
   saved: string[];
@@ -60,8 +62,8 @@ const write = (key: string, value: unknown) => {
   }
 };
 
-export function ShopProvider({ catalog, children }: { catalog: Pick<Catalog, "products" | "site">; children: ReactNode }) {
-  const { products, site } = catalog;
+export function ShopProvider({ catalog, children }: { catalog: Pick<Catalog, "products" | "site" | "texts" | "hidden">; children: ReactNode }) {
+  const { products, site, texts, hidden } = catalog;
   const [bag, setBag] = useState<Line[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
@@ -106,10 +108,12 @@ export function ShopProvider({ catalog, children }: { catalog: Pick<Catalog, "pr
     [bag, products],
   );
   const good = lines.filter((l) => l.available);
-  const total = good.reduce((sum, l) => sum + l.price * l.qty, 0);
+  const sum = good.reduce((n, l) => n + l.price * l.qty, 0);
+  const open = good.some((l) => !l.price);
+  const total = !open ? formatPrice(sum) : sum ? `${formatPrice(sum)} + pairs to be priced` : "We'll tell you in the chat";
 
   const value: Shop = {
-    products, site, lines, total, saved, bagOpen, setBagOpen, say, filter, setFilter, query, setQuery,
+    products, site, texts, hidden, lines, total, saved, bagOpen, setBagOpen, say, filter, setFilter, query, setQuery,
     count: good.reduce((sum, l) => sum + l.qty, 0),
     add: (line) => {
       const key = JSON.stringify([line.id, line.option, line.note]);
@@ -131,7 +135,7 @@ export function ShopProvider({ catalog, children }: { catalog: Pick<Catalog, "pr
           ...(l.note ? [`  Note: ${l.note}`] : []),
         ]),
         "",
-        `Estimated total: ${formatPrice(total)}`,
+        open && !sum ? "Please tell me the price." : `Estimated total: ${total}`,
         `Name: ${name}`,
       ].join("\n"),
   };

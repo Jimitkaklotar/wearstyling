@@ -10,7 +10,8 @@ import type { Catalog } from "./types";
  *   MONGODB_URI set   -> MongoDB (needed on Vercel)
  *   MONGODB_URI empty -> the "data" folder in this project (your own computer or a VPS)
  */
-const uri = process.env.MONGODB_URI;
+// Ignored until the real password is in place of PASSWORD_HERE
+const uri = process.env.MONGODB_URI?.includes("PASSWORD_HERE") ? "" : process.env.MONGODB_URI;
 const folder = path.join(process.cwd(), "data");
 const file = path.join(folder, "catalog.json");
 
@@ -20,17 +21,26 @@ type Upload = { type: string; data: Buffer };
 
 const cache = globalThis as unknown as { wsMongo?: Promise<MongoClient> };
 async function db() {
-  cache.wsMongo ??= new MongoClient(uri!, { serverSelectionTimeoutMS: 8000 }).connect().catch((error) => {
+  cache.wsMongo ??= new MongoClient(uri!, { serverSelectionTimeoutMS: 8000 }).connect().then((client) => {
+    console.log("✅ MongoDB connected");
+    return client;
+  }).catch((error) => {
     cache.wsMongo = undefined; // try again on the next request
+    console.error("❌ MongoDB connection error:", error.message);
     throw error;
   });
   return (await cache.wsMongo).db(process.env.MONGODB_DB || "wearstyling_next");
 }
 
+/** Where saving goes. "none" means nothing can be saved, as on Vercel without a database. */
+export const storage = (): "database" | "folder" | "none" => (uri ? "database" : process.env.VERCEL ? "none" : "folder");
+
 export class StaleError extends Error {}
 
 /** Fills in details that a shop saved by an older version does not have yet. */
-const complete = (catalog: Catalog): Catalog => ({ ...seed, ...catalog, site: { ...seed.site, ...catalog.site } });
+const complete = (catalog: Catalog): Catalog => ({
+  ...seed, ...catalog, site: { ...seed.site, ...catalog.site }, hero: { ...seed.hero, ...catalog.hero }, texts: { ...seed.texts, ...catalog.texts },
+});
 
 export async function getCatalog(): Promise<Catalog> {
   if (uri) {

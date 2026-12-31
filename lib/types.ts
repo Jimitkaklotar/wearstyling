@@ -1,3 +1,5 @@
+import type { SectionKey, Texts } from "./texts";
+
 export const DESIGNS = ["jhumka", "bloom", "daisy", "leaf", "pearl", "halo", "confetti"] as const;
 export type Design = (typeof DESIGNS)[number];
 export const DESIGN_NAMES: Record<Design, string> = {
@@ -24,7 +26,27 @@ export type Look = {
   mixed?: boolean;
 };
 
-export type Option = { name: string; price: number; image: string };
+export const BEADS = { pearl: "Pearls", stone: "Stones, silver", goldstone: "Stones, gold", gold: "Gold beads", wire: "Gold wire", silverwire: "Silver wire" } as const;
+/** What was traced over the photo. Numbers go x, y, x, y… and one unit is the height of the cut-out picture. */
+export type Parts = {
+  mirrors: number[][];
+  /** Bells and other parts that are round all the way. */
+  rounds: number[][];
+  beads: { kind: keyof typeof BEADS; size: number; line: number[] }[];
+};
+
+/** A 3D pair made from a photo of the real earring. */
+export type Model = {
+  /** The earring cut out of its photo. */
+  image: string;
+  /** The photo shows both earrings. */
+  pair: boolean;
+  /** How thick the flat parts are. */
+  depth: number;
+  parts?: Parts;
+};
+
+export type Option = { name: string; price: number; image: string; model?: Model | null };
 
 export type Product = {
   id: string;
@@ -39,6 +61,8 @@ export type Product = {
   soldOut: boolean;
   options: Option[];
   look: Look | null;
+  /** Used instead of `look` when set. */
+  model?: Model | null;
 };
 
 export type Catalog = {
@@ -64,7 +88,14 @@ export type Catalog = {
   messages: { name: string; text: string }[];
   /** Reviews as screenshots. */
   reviews: string[];
+  /** The two 3D pairs at the top of the home page. */
+  hero: { left: Look; right: Look };
+  /** Every fixed line of text; see lib/texts.ts. */
+  texts: Texts;
+  /** Home page sections that are switched off. */
+  hidden: SectionKey[];
   updatedAt: string;
 };
 
-export const formatPrice = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+/** A price of 0 means the shop has not set one yet. */
+export const formatPrice = (n: number) => (n > 0 ? `₹${n.toLocaleString("en-IN")}` : "Ask for price");
