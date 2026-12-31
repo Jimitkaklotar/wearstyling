@@ -52,6 +52,8 @@ export type Product = {
   id: string;
   name: string;
   price: number;
+  /** The price before a discount; shown crossed out when it is above `price`. */
+  was?: number;
   categories: string[];
   description: string;
   image: string;
@@ -98,4 +100,6 @@ export type Catalog = {
 };
 
 /** A price of 0 means the shop has not set one yet. */
+/** Whole-number discount, or 0 when there is none to show. */
+export const discount = (p: Pick<Product, "price" | "was">) => (p.price > 0 && (p.was ?? 0) > p.price ? Math.max(1, Math.floor((1 - p.price / p.was!) * 100)) : 0);
 export const formatPrice = (n: number) => (n > 0 ? `₹${n.toLocaleString("en-IN")}` : "Ask for price");

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { Look, Product } from "@/lib/types";
+import { discount, formatPrice, type Look, type Product } from "@/lib/types";
 import { LookEditor } from "./LookEditor";
 import { ModelMaker } from "./ModelMaker";
 import { Photo, PhotoButton } from "./Photo";
@@ -27,6 +27,9 @@ export function EarringEditor({ product, isNew, show3D, categories, onSave, onDe
           <label className="field">Name<input required maxLength={80} value={p.name} onChange={(e) => set({ name: e.target.value })} /></label>
           <label className="field">Price ₹ (0 shows &quot;Ask for price&quot;)<input required type="number" min={0} max={1000000} step={1} value={Number.isNaN(p.price) ? "" : p.price} onChange={(e) => set({ price: e.target.valueAsNumber })} /></label>
         </div>
+        <label className="field">Price before discount ₹ (optional)<input type="number" min={0} max={1000000} step={1} value={p.was || ""} onChange={(e) => set({ was: e.target.valueAsNumber || undefined })} />
+          <span className="hint">{discount(p) ? `The shop shows ${formatPrice(p.was!)} crossed out and "${discount(p)}% off".` : "Fill this only when the earring really sold at a higher price. It must be above the price."}</span>
+        </label>
         <label className="field">Description<textarea rows={3} maxLength={1000} value={p.description} onChange={(e) => set({ description: e.target.value })} /></label>
 
         <fieldset><legend>Categories</legend>

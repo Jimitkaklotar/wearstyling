@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { formatPrice, type Product } from "@/lib/types";
+import { discount, formatPrice, type Product } from "@/lib/types";
 import { HeartIcon } from "./icons";
 import { ProductCard } from "./ProductCard";
 import { pictureFallback, useShop } from "./ShopProvider";
@@ -20,6 +20,7 @@ export function ProductView({ product: p }: { product: Product }) {
   const in3D = view === "3d" && !!shape;
   const at = view === "3d" ? 0 : view;
   const on = saved.includes(p.id);
+  const off = discount(p);
   const more = products.filter((x) => x.id !== p.id && x.categories.some((c) => p.categories.includes(c))).slice(0, 4);
 
   const share = async () => {
@@ -56,7 +57,7 @@ export function ProductView({ product: p }: { product: Product }) {
 
         <div className="buy">
           <h1>{p.name}</h1>
-          <p className="price">{formatPrice(chosen?.price ?? p.price)}</p>
+          <p className="price">{formatPrice(chosen?.price ?? p.price)}{!chosen && off > 0 && <><s>{formatPrice(p.was!)}</s><b className="off">{off}% off</b></>}</p>
           {p.description && <p className="lead">{p.description}</p>}
           {p.options.length > 0 && (
             <fieldset>

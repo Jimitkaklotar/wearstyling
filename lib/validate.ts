@@ -72,6 +72,7 @@ function product(v: unknown, categories: string[]): Product {
   return {
     id, name, options,
     price: price(o.price, name),
+    ...(o.was ? { was: price(o.was, `${name}: price before discount`) } : {}),
     categories: list(o.categories, `${name} categories`, 20).filter((c): c is string => categories.includes(c as string)),
     description: text(o.description, `${name}: description`, 1000),
     image: image(o.image),
