@@ -9,8 +9,8 @@ import { getCatalog } from "@/lib/store";
 
 export default async function Home() {
   const { site, categories, gallery, reviews, messages } = await getCatalog();
-  // Marked samples, only while developing and only until a real review is added
-  const sample = process.env.NODE_ENV === "development" && !messages.length && !reviews.length;
+  // Marked samples: while developing, or where SHOW_SAMPLE_REVIEWS=1 for a client preview. Gone once a real review is added.
+  const sample = (process.env.NODE_ENV === "development" || process.env.SHOW_SAMPLE_REVIEWS === "1") && !messages.length && !reviews.length;
   const shown = sample ? sampleMessages : messages;
   const review = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent("Hi Wearstyling! Here is my review: ")}`;
   const custom = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent("Hi Wearstyling! I'd like to customise a pair of earrings to match my outfit.")}`;

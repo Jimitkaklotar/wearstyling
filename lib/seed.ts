@@ -51,7 +51,7 @@ const products: Product[] = [
   },
 ];
 
-/** Only shown while developing, so the review loop can be seen before real reviews exist. Never shown to customers. */
+/** Marked "Sample". Shown while developing, or on a client preview with SHOW_SAMPLE_REVIEWS=1, until real reviews exist. */
 export const sampleMessages: Catalog["messages"] = Array.from({ length: 6 }, (_, i) => ({
   name: `Customer ${i + 1}`,
   text: [

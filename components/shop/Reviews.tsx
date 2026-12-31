@@ -5,7 +5,8 @@ import { useReducedMotion } from "./hooks";
 
 type Item = { name: string; text: string } | { image: string };
 
-/** Review cards that move along by themselves, forever. They wait while someone is reading, or when paused. */
+/** Review cards that move along by themselves, forever. They wait while someone is reading, or when paused.
+ *  With animations off the next card simply appears, without sliding. */
 export function Reviews({ messages, screenshots, sample }: { messages: Catalog["messages"]; screenshots: string[]; sample: boolean }) {
   const items: Item[] = [...messages, ...screenshots.map((image) => ({ image }))];
   const total = items.length;
@@ -27,10 +28,10 @@ export function Reviews({ messages, screenshots, sample }: { messages: Catalog["
   }, [total]);
 
   useEffect(() => {
-    if (!loops || paused || reading || still) return;
+    if (!loops || paused || reading) return;
     const timer = setInterval(() => { if (!document.hidden) setAt((n) => Math.min(n + 1, total)); }, 4500);
     return () => clearInterval(timer);
-  }, [loops, paused, reading, still, total]);
+  }, [loops, paused, reading, total]);
 
   // Past the last review the copies are showing: once the slide ends, return to the real first card unseen
   useEffect(() => {
@@ -68,7 +69,7 @@ export function Reviews({ messages, screenshots, sample }: { messages: Catalog["
       {loops && (
         <div className="loop-tools">
           {items.map((_, i) => <button key={i} type="button" className="dot" aria-label={`Review ${i + 1}`} aria-current={i === now || undefined} onClick={() => setAt(i)} />)}
-          {!still && <button type="button" className="text-btn" onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>}
+          <button type="button" className="text-btn" onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>
         </div>
       )}
     </div>
